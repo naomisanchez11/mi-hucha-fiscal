@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi hucha fiscal · Planificador IRPF</title>
+<style>
+:root{--ink:#243047;--muted:#65738a;--line:#dce4f0;--bg:#f4f6ff;--green:#6657d9;--mint:#eeeaff;--gold:#ffbf69;--red:#e45d75;--white:#fff;--blue:#36a7d8;--pink:#f08bb4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Trebuchet MS','Segoe UI',Verdana,sans-serif}
+header{background:linear-gradient(115deg,#5145c8,#238fbd 58%,#35b99a);color:#fff;padding:22px max(20px,calc((100vw - 1200px)/2));}
+.brand{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#e8e8ff;font-weight:800}
+header h1{margin:6px 0 3px;font-size:27px}header p{margin:0;color:#d4e4dc}
+main{max-width:1200px;margin:22px auto;padding:0 18px 40px}
+.notice{background:#fff8e9;border:1px solid #f0dfb8;padding:12px 15px;border-radius:10px;color:#6b5428;margin-bottom:16px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:8px;cursor:pointer;font-weight:600}
+.tab.active{background:linear-gradient(110deg,#6657d9,#269ec8);color:white;border-color:transparent;box-shadow:0 4px 12px #6657d933}
+.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #36466b0d}
+h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0 0 12px}.sub{color:var(--muted);margin:0 0 15px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:#52635d;font-weight:650}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e8;border-radius:9px;background:#fff;color:var(--ink);font:inherit;min-height:42px}
+input:focus,select:focus{outline:3px solid #c9c2ff;border-color:var(--green);background:#fffefb}
+.metric{background:linear-gradient(145deg,#fbfaff,#f1f8ff);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:94px}
+.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:21px;margin-top:8px;font-variant-numeric:tabular-nums}
+.metric small{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row .field{flex:1;min-width:160px}
+button.action{border:0;background:linear-gradient(110deg,#6657d9,#269ec8);color:white;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:650}
+button.secondary{background:#edf3ef;color:var(--green);border:1px solid var(--line)}
+button.danger{background:#fff0ee;color:var(--red);border:1px solid #f0d2ce}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f5f8f5;color:#53645d;font-weight:700}th:first-child,td:first-child{text-align:left}
+.progress{height:12px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:10px 0}.progress>div{height:100%;width:0;background:var(--green);transition:width .2s}
+.status{padding:9px 12px;border-radius:8px;background:var(--mint);color:var(--green);font-weight:650;display:inline-block}
+.status.warn{background:#fff4e5;color:#8b5a16}.status.bad{background:#fff0ee;color:var(--red)}
+.monthnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}.monthnav button{padding:7px 10px}
+.chart{width:100%;height:230px;display:block}.foot{color:var(--muted);font-size:12px;margin-top:12px}
+.auto-field{background:#f0edff!important;border-color:#b9b0ff!important;font-weight:750}
+.formula-note{background:#f0f8ff;border:1px solid #cde7f5;border-radius:9px;padding:10px 12px;color:#365a72;font-size:12px;margin-top:12px}
+.field label{line-height:1.35}
+.metric strong{color:#3f3a9d}
+.status{border-radius:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}header h1{font-size:22px}.metric strong{font-size:17px}main{padding:0 11px 30px}}
+@media print{header{background:#fff;color:#000;padding:10px}.tabs,.actions,.monthnav,button{display:none!important}.panel{display:block!important;page-break-inside:avoid}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">Planificación personal · Ejercicio fiscal</div><h1>Mi hucha fiscal</h1><p>Un libro mensual para anticiparte al resultado de tu declaración de la renta.</p></header>
+<main>
+<div class="notice"><b>Privacidad:</b> no se solicitan fecha de nacimiento ni comunidad autónoma. Los datos se guardan en el almacenamiento local de tu navegador; la herramienta no incorpora cuentas, formularios de envío ni analítica. El libro Excel se genera en tu propio navegador. Evita introducir datos identificativos en los campos libres.</div>
+<div class="notice"><b>Importante:</b> esta herramienta organiza tus datos y calcula una previsión de ahorro. No sustituye al cálculo oficial de retenciones ni a Renta WEB. La cuota anual debe introducirse desde una simulación fiable de la AEAT o de un asesor: no se inventan tramos ni deducciones.</div>
+<div class="tabs" id="tabs">
+<button class="tab active" data-panel="dashboard">Resumen anual</button>
+<button class="tab" data-panel="months">Control mensual</button>
+<button class="tab" data-panel="profile">Datos fiscales</button>
+<button class="tab" data-panel="tax">Simulador fiscal</button>
+<button class="tab" data-panel="saving">Plan de ahorro</button>
+</div>
+
+<section class="panel active" id="dashboard">
+<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Resumen del ejercicio</h2><p class="sub">Indicadores calculados a partir de tus registros mensuales.</p></div><div class="field" style="max-width:150px"><label>Ejercicio fiscal</label><input id="year" type="number" min="2020" max="2100" value="2026"></div></div>
+<div class="grid" id="metrics"></div></div>
+<div class="grid" style="grid-template-columns:1.2fr 1fr">
+<div class="card"><h3>Ingresos, retenciones y ahorro por mes</h3><canvas id="chart" class="chart" width="800" height="250"></canvas></div>
+<div class="card"><h3>Estado de la hucha fiscal</h3><div id="payStatus" class="status">Introduce tu estimación fiscal</div><div class="progress"><div id="coverage"></div></div><p id="coverageText" class="sub">La cobertura aparecerá cuando introduzcas la cuota anual estimada.</p><div class="metric"><span>Objetivo de ahorro preventivo</span><strong id="targetBig">0,00 €</strong><small>Según la diferencia estimada y el margen elegido.</small></div></div>
+</div>
+<div class="card"><h3>Resumen anual de gastos</h3><div class="tablewrap"><table><thead><tr><th>Tipo de gasto</th><th>Total anual</th></tr></thead><tbody>${expenseKeys.map(([k,l])=>`<tr><td>${l}</td><td>${money(total(k))}</td></tr>`).join('')}<tr><td><b>Importes señalados para revisión fiscal (no deducidos automáticamente)</b></td><td><b>${money(total('taxCandidate'))}</b></td></tr></tbody></table></div></div>
+<div class="card"><h3>Resumen mensual</h3><p class="sub">Las cifras de esta tabla se actualizan al editar cada mes. El resumen no bloquea la edición: vuelve a la pestaña Control mensual para cambiar cualquier casilla.</p><div class="tablewrap"><table><thead><tr><th>Mes</th><th>Bruto</th><th>Neto</th><th>IRPF retenido</th><th>Seguridad Social</th><th>Ahorro hucha</th></tr></thead><tbody id="summaryRows"></tbody></table></div></div>
+</section>
+
+<section class="panel" id="months">
+<div class="card"><h2>Control mensual</h2><p class="sub">Cada pestaña representa un mes. Introduce los importes de tu nómina y cualquier ingreso adicional.</p><div class="monthnav" id="monthnav"></div><div id="monthForm"></div></div>
+</section>
+
+<section class="panel" id="profile">
+<div class="card"><h2>Registro de pagadores</h2><p class="sub">Registra los importes abonados y las retenciones de cada empresa u organismo. No necesitas introducir datos personales para utilizar esta herramienta.</p>
+<div class="notice" style="margin-bottom:14px"><b>Privacidad:</b> esta ficha no solicita fecha de nacimiento, comunidad autónoma, nombre de usuario ni circunstancias familiares. Introduce solo los importes necesarios para tu planificación.</div>
+<div class="grid">
+<div class="field"><label>Número total de pagadores durante el ejercicio fiscal</label><input id="payers" type="number" min="0" step="1" value="1" aria-describedby="payersHelp"><small id="payersHelp" class="foot">Cuenta cada empresa u organismo que te haya abonado rendimientos del trabajo durante el año.</small></div>
+</div><div class="card" style="margin-top:16px"><h3>Registro de pagadores del ejercicio</h3>
+<p class="sub">Añade cada pagador y registra los importes brutos y las retenciones de su certificado anual. Puedes utilizar etiquetas genéricas como «Pagador 1» si prefieres no indicar el nombre de la empresa.</p>
+<div class="grid" style="margin-bottom:12px">
+ <div class="metric"><span>Número de pagadores registrados</span><strong id="payersCount">0</strong></div>
+ <div class="metric"><span>Ingresos brutos según pagadores</span><strong id="payerGrossSum">0,00 €</strong></div>
+ <div class="metric"><span>Retenciones según pagadores</span><strong id="payerTaxSum">0,00 €</strong></div>
+</div>
+<div id="payerRows"></div>
+<div class="actions"><button type="button" class="action" id="addPayer">Añadir pagador</button></div>
+<div class="formula-note"><b>Cómo afecta a la declaración:</b> tener varios pagadores no multiplica automáticamente el impuesto ni significa necesariamente que vayas a pagar. El IRPF anual se calcula sobre el conjunto de rentas y circunstancias personales. Cada pagador puede aplicar retenciones sin conocer lo que te ha abonado el resto, por lo que la suma retenida puede quedarse corta frente a la cuota final. Además, el número y el importe de los pagadores pueden afectar a la obligación de declarar, según los límites y condiciones del ejercicio. Verifica siempre el umbral vigente en la AEAT.</div>
+<div class="formula-note">Este registro es un desglose de control: no se suma de nuevo a los importes mensuales. Contrasta los totales con tus nóminas y certificados de retenciones para evitar duplicidades.</div>
+</div>
+ <div class="formula-note"><b>Gastos que conviene revisar, según el caso:</b> alquiler de vivienda habitual, adquisición o financiación de vivienda en supuestos con derecho transitorio, gastos de guardería o educación cuando exista deducción aplicable, gastos médicos/enfermedad contemplados por la normativa autonómica, cuotas sindicales y de colegios profesionales obligatorios, donativos y aportaciones con derecho a deducción. Los gastos de mascotas y los gastos domésticos ordinarios no suelen ser deducibles en el IRPF personal. Comprueba siempre los requisitos, límites, base imponible y justificantes en la AEAT y en la normativa canaria vigente.</div>
+ <p class="foot">No introduzcas nombres propios ni datos identificativos en los campos libres. Los importes se guardan en el almacenamiento local de este navegador y no se envían a un servidor de la herramienta.</p></div>
+</section>
+
+<section class="panel" id="tax">
+<div class="card"><h2>Simulador fiscal y comparación</h2><p class="sub">Introduce el resultado de una simulación anual de la AEAT/Renta WEB. La retención de nómina es un pago a cuenta, no la cuota definitiva.</p>
+<div class="grid">
+<div class="field"><label>Cuota anual estimada del IRPF (€)</label><input id="taxDue" type="number" min="0" step="0.01" placeholder="Importe estimado"></div>
+<div class="field"><label>Otras deducciones / ajustes no reflejados (€)</label><input id="adjustments" type="number" step="0.01" value="0"></div>
+<div class="field"><label>Fuente de la estimación</label><select id="taxSource"><option>Simulador / datos AEAT</option><option>Renta WEB</option><option>Asesoría fiscal</option><option>Estimación manual</option></select></div>
+<div class="field"><label>Fecha de actualización</label><input id="taxDate" type="date"></div>
+</div>
+<div class="grid" style="margin-top:14px" id="taxMetrics"></div>
+<p class="foot">La cuota introducida debe corresponder al resultado anual estimado antes de restar las retenciones registradas aquí. Si tu fuente ya muestra el resultado final a ingresar/devolver, no la introduzcas como cuota: podrías duplicar las retenciones.</p>
+</div>
+<div class="card"><h3>Referencias oficiales</h3><p>Consulta el <a href="https://sede.agenciatributaria.gob.es/Sede/Retenciones.shtml" target="_blank" rel="noopener">servicio de cálculo de retenciones de la AEAT</a> y utiliza Renta WEB para una estimación de la declaración anual. El cálculo oficial de retenciones y la liquidación anual son herramientas distintas.</p></div>
+</section>
+
+<section class="panel" id="saving">
+<div class="card"><h2>Planificador de ahorro</h2><p class="sub">Calcula cuánto reservar para cubrir un posible importe a pagar, con un margen de seguridad configurable.</p>
+<div class="grid">
+<div class="field"><label>Margen de seguridad adicional (%)</label><input id="buffer" type="number" min="0" max="100" step="1" value="10"></div>
+<div class="field"><label>Mes desde el que empiezas a ahorrar</label><select id="startMonth"></select></div>
+<div class="field"><label>Ahorro acumulado antes de este ejercicio (€)</label><input id="openingSavings" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label>Objetivo manual opcional (€)</label><input id="manualTarget" type="number" min="0" step="0.01" placeholder="Dejar vacío para automático"></div>
+</div>
+<div class="grid" style="margin-top:15px" id="savingMetrics"></div>
+<div class="card" style="margin-top:15px;background:#f8faf8"><h3>Progreso de tu hucha fiscal</h3><div class="progress"><div id="savingProgress"></div></div><p id="savingText" class="sub"></p></div>
+<div class="grid">
+<div class="metric"><span>Escenario optimista</span><strong id="optimistic">0,00 €</strong><small>Sin margen adicional.</small></div>
+<div class="metric"><span>Escenario realista</span><strong id="realistic">0,00 €</strong><small>Con el margen elegido.</small></div>
+<div class="metric"><span>Escenario conservador</span><strong id="conservative">0,00 €</strong><small>Con 20% adicional.</small></div>
+</div>
+</div>
+</section>
+
+<div class="actions">
+<button class="action" id="exportXlsx">Descargar libro Excel (.xlsx)</button>
+<button class="action secondary" id="print">Imprimir / guardar PDF</button>
+<button class="action secondary" id="backup">Descargar copia de seguridad</button>
+<button class="action danger" id="reset">Restablecer datos</button>
+</div>
+<p class="foot">Privacidad: los datos se almacenan en localStorage de este navegador. No se envían a ningún servidor. Descarga una copia de seguridad para conservarlos o trasladarlos a otro dispositivo.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script>
+const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const expenseKeys=[['rent','Alquiler vivienda habitual'],['mortgage','Hipoteca / financiación vivienda'],['childrenCost','Gastos de hijos / educación'],['pets','Mascotas'],['medical','Médicos, dentista, óptica y farmacia'],['insurance','Seguros'],['union','Cuotas sindicales / colegio profesional'],['donations','Donativos'],['training','Formación'],['transport','Transporte público / taxi'],['fuel','Gasolina / diésel'],['leisure','Ocio y actividades'],['restaurants','Restaurantes y comidas fuera'],['travel','Viajes y escapadas'],['clothing','Ropa y calzado'],['subscriptions','Suscripciones y plataformas'],['personalCare','Cuidado personal / peluquería'],['shopping','Compras y gastos cotidianos'],['utilities','Suministros del hogar'],['otherExpenses','Otros gastos']];
+const blank=()=>({gross:0,net:0,rate:0,withheld:0,social:0,extra:0,other:0,extraWithheld:0,saved:0,...Object.fromEntries(expenseKeys.map(([k])=>[k,0])),taxCandidate:0,taxNote:'',otherExpenseNote:''});
+const defaults=()=>({year:2026,months:months.map(blank),profile:{payers:1},payerRecords:[{name:'Pagador 1',gross:0,withheld:0}],taxDue:null,adjustments:0,taxSource:'Simulador / datos AEAT',taxDate:'',buffer:10,startMonth:0,openingSavings:0,manualTarget:null});
+let data;
+try{data=JSON.parse(localStorage.getItem('huchaFiscalV1'))||defaults()}catch(e){data=defaults()}
+if(!data.months||data.months.length!==12)data=defaults();
+if(!Array.isArray(data.payerRecords))data.payerRecords=[];
+/* Minimización de datos: elimina campos personales heredados de versiones anteriores. */
+data.profile=data.profile||{};
+['region','birth','family','children','ascendants','disability','contract','grossAnnual','socialAnnual','otherCirc'].forEach(k=>delete data.profile[k]);
+data.profile={payers:(data.payerRecords||[]).length};
+data.payerRecords=(data.payerRecords||[]).map((x,i)=>({name:x.name||('Pagador '+(i+1)),gross:Number(x.gross)||0,withheld:Number(x.withheld)||0}));
+try{localStorage.setItem('huchaFiscalV1',JSON.stringify(data))}catch(e){}
+let selectedMonth=new Date().getMonth();
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const num=n=>Number(n)||0;
+const total=key=>data.months.reduce((s,m)=>s+num(m[key]),0);
+const allWithheld=()=>total('withheld')+total('extraWithheld');
+const annualGross=()=>total('gross')+total('extra')+total('other');
+const estimatedGap=()=>data.taxDue===null||data.taxDue===''?null:num(data.taxDue)+num(data.adjustments)-allWithheld();
+function save(){localStorage.setItem('huchaFiscalV1',JSON.stringify(data));renderAll()}
+function setField(id,val){const el=$(id);if(!el)return;el.value=val??'';el.addEventListener('change',()=>{data[id]=el.type==='number'?(el.value===''?null:num(el.value)):el.value;save()})}
+function renderTabs(){
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.panel));if(b.dataset.panel==='dashboard')drawChart()});
+ $('monthnav').innerHTML=months.map((m,i)=>`<button class="tab ${i===selectedMonth?'active':''}" data-m="${i}">${m.slice(0,3)}</button>`).join('');
+ $('monthnav').querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedMonth=+b.dataset.m;renderMonth()});
+ $('startMonth').innerHTML=months.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+}
+const monthFields=[['gross','Salario bruto mensual (€)'],['net','Salario neto mensual (€)'],['rate','Porcentaje de IRPF aplicado (%)'],['withheld','Importe de IRPF retenido (€)'],['social','Cotización Seguridad Social (€)'],['extra','Pagas extraordinarias (€)'],['other','Otros ingresos sujetos a IRPF (€)'],['extraWithheld','Retenciones adicionales (€)'],['saved','Ahorro fiscal realizado este mes (€)']];
+function renderMonth(){
+ $('monthnav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',+b.dataset.m===selectedMonth));
+ const m=data.months[selectedMonth];
+ $('monthForm').innerHTML=`<h3>${months[selectedMonth]} ${data.year}</h3><div class="grid">${monthFields.map(([k,l])=>`<div class="field"><label>${l}</label><input type="number" min="0" step="0.01" data-key="${k}" value="${num(m[k])}" aria-label="${l}"></div>`).join('')}</div>
+ <div class="formula-note"><b>Fórmulas automáticas:</b> IRPF mensual calculado = (salario bruto + pagas extra + otros ingresos) × porcentaje de retención. El neto orientativo = ingresos brutos del mes − IRPF retenido − Seguridad Social. Puedes sobrescribir manualmente tanto la retención como el neto si tu nómina refleja otros conceptos.</div>
+ <div class="grid" style="margin-top:13px"><div class="metric"><span>Base de ingresos del mes</span><strong id="monthBase">${money(num(m.gross)+num(m.extra)+num(m.other))}</strong></div><div class="metric"><span>IRPF calculado por porcentaje</span><strong id="monthCalcTax">${money((num(m.gross)+num(m.extra)+num(m.other))*num(m.rate)/100)}</strong></div><div class="metric"><span>Neto orientativo calculado</span><strong id="monthCalcNet">${money(num(m.gross)+num(m.extra)+num(m.other)-num(m.withheld)-num(m.extraWithheld)-num(m.social))}</strong></div></div>
+ <div class="notice" style="margin-top:15px;margin-bottom:0">Retención total registrada este mes: <b>${money(num(m.withheld)+num(m.extraWithheld))}</b>. Para que las fórmulas alimenten el resumen, registra los importes reales de la nómina. El cálculo porcentual es orientativo, no el tipo oficial de Hacienda.</div>
+ <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div>
+ <h3>Gastos personales del mes</h3><p class="sub">Introduce lo que realmente has pagado. Estos importes sirven para controlar tu presupuesto y no se descuentan automáticamente del IRPF.</p>
+ <div class="grid">${expenseKeys.map(([k,l])=>`<div class="field"><label>${l} (€)</label><input type="number" min="0" step="0.01" data-key="${k}" value="${num(m[k])}" aria-label="${l}"></div>`).join('')}</div>
+ <div class="field" style="margin-top:12px"><label>Detalle de otros gastos (opcional)</label><input type="text" data-key="otherExpenseNote" value="${String(m.otherExpenseNote||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}" placeholder="Ej. regalos, reparaciones, imprevistos..."></div>
+ <div class="grid" style="margin-top:13px"><div class="metric"><span>Total de gastos personales</span><strong id="monthExpenses">${money(expenseKeys.reduce((s,[k])=>s+num(m[k]),0))}</strong></div><div class="metric"><span>Disponible tras gastos registrados</span><strong id="monthAvailable">${money(num(m.net)-expenseKeys.reduce((s,[k])=>s+num(m[k]),0))}</strong></div></div>
+ <h3 style="margin-top:18px">Posibles gastos con beneficio fiscal</h3><p class="sub">Marca y documenta únicamente conceptos que quieras revisar. No se consideran deducibles hasta comprobar los requisitos del ejercicio y conservar justificantes.</p>
+ <div class="grid"><div class="field"><label>Importe que quieres revisar (€)</label><input type="number" min="0" step="0.01" data-key="taxCandidate" value="${num(m.taxCandidate)}"></div><div class="field"><label>Concepto / justificante / observaciones</label><input type="text" data-key="taxNote" value="${String(m.taxNote||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}" placeholder="Ej. alquiler, gasto médico, donativo..."></div></div>
+ <div class="formula-note">El importe pendiente de revisión fiscal se guarda como referencia, pero no reduce automáticamente tu cuota. Las mascotas, compras ordinarias y muchos gastos médicos personales no generan por sí solos una deducción estatal. En Canarias pueden existir deducciones autonómicas específicas sujetas a límites y requisitos.</div>
+ <div class="actions"><button type="button" class="action secondary" id="applyTaxFormula">Aplicar fórmula de IRPF a retención</button><button type="button" class="action secondary" id="applyNetFormula">Calcular neto orientativo</button></div>`;
+ $('monthForm').querySelectorAll('input').forEach(inp=>{
+   inp.oninput=()=>{
+     const key=inp.dataset.key;
+     const draft={...m,[key]:inp.type==='text'?inp.value:num(inp.value)};
+     const base=num(draft.gross)+num(draft.extra)+num(draft.other);
+     const expenses=expenseKeys.reduce((s,[k])=>s+num(draft[k]),0);
+     $('monthBase').textContent=money(base);
+     $('monthCalcTax').textContent=money(base*num(draft.rate)/100);
+     $('monthCalcNet').textContent=money(base-num(draft.withheld)-num(draft.extraWithheld)-num(draft.social));
+     $('monthExpenses').textContent=money(expenses);
+     $('monthAvailable').textContent=money(num(draft.net)-expenses);
+   };
+   inp.onchange=()=>{m[inp.dataset.key]=inp.type==='text'?inp.value:num(inp.value);save()};
+ });
+ $('applyTaxFormula').onclick=()=>{m.withheld=(num(m.gross)+num(m.extra)+num(m.other))*num(m.rate)/100;save()};
+ $('applyNetFormula').onclick=()=>{m.net=num(m.gross)+num(m.extra)+num(m.other)-num(m.withheld)-num(m.extraWithheld)-num(m.social);save()};
+}
+function metric(label,value,small=''){return `<div class="metric"><span>${label}</span><strong>${value}</strong><small>${small}</small></div>`}
+function renderDashboard(){
+ const gap=estimatedGap(), saved=total('saved')+num(data.openingSavings), target=data.manualTarget!==null&&data.manualTarget!==''?num(data.manualTarget):(gap===null?0:Math.max(0,gap)*(1+num(data.buffer)/100));
+ const pct=target>0?Math.min(100,saved/target*100):0;
+ $('metrics').innerHTML=[
+ metric('Pagadores durante el año',String((data.payerRecords||[]).length),'Empresas u organismos pagadores'),
+ metric('Ingresos brutos previstos',money(annualGross())),
+ metric('Ingresos netos acumulados',money(total('net'))),
+ metric('IRPF retenido',money(allWithheld())),
+ metric('Retención media efectiva',annualGross()>0?(allWithheld()/annualGross()*100).toFixed(2)+' %':'—'),
+ metric('Cotizaciones Seguridad Social',money(total('social'))),
+ metric('Cuota anual estimada',data.taxDue===null||data.taxDue===''?'Pendiente':money(num(data.taxDue)+num(data.adjustments))),
+ metric('Diferencia estimada',gap===null?'Pendiente':money(gap),gap===null?'Introduce una cuota estimada':'Positivo: posible pago · Negativo: posible devolución'),
+ metric('Hucha fiscal acumulada',money(saved)),
+ metric('Gastos personales anuales',money(expenseKeys.reduce((s,[k])=>s+total(k),0))),
+ metric('Disponible anual tras gastos registrados',money(total('net')-expenseKeys.reduce((s,[k])=>s+total(k),0))),
+ metric('Gastos pendientes de revisar fiscalmente',money(total('taxCandidate')))
+ ].join('');
+ $('targetBig').textContent=money(target);
+ $('coverage').style.width=pct+'%';
+ $('coverageText').textContent=target>0?`${money(saved)} de ${money(target)} · ${pct.toFixed(1)} % cubierto`:'Introduce una cuota anual estimada para calcular el objetivo.';
+ $('payStatus').textContent=gap===null?'Introduce tu estimación fiscal':gap>0?'Posible resultado a pagar':gap<0?'Posible resultado a devolver':'Retenciones alineadas con la cuota estimada';
+ $('payStatus').className='status '+(gap===null?'':gap>0?'warn':'');
+ $('summaryRows').innerHTML=months.map((m,i)=>{const x=data.months[i];return `<tr><td>${m}</td><td>${money(num(x.gross)+num(x.extra)+num(x.other))}</td><td>${money(x.net)}</td><td>${money(num(x.withheld)+num(x.extraWithheld))}</td><td>${money(x.social)}</td><td>${money(x.saved)}</td></tr>`}).join('');
+ drawChart();
+}
+function renderTax(){
+ const gap=estimatedGap();
+ $('taxMetrics').innerHTML=[
+ metric('Cuota estimada ajustada',data.taxDue===null||data.taxDue===''?'Pendiente':money(num(data.taxDue)+num(data.adjustments))),
+ metric('Retenciones acumuladas',money(allWithheld())),
+ metric('Resultado orientativo',gap===null?'Pendiente':money(gap),gap>0?'A pagar':gap<0?'A devolver':'Equilibrado'),
+ metric('Número de pagadores',String((data.payerRecords||[]).length),'Revisa todas las retenciones anuales')
+ ].join('');
+}
+function renderSaving(){
+ const gap=estimatedGap(),base=gap===null?0:Math.max(0,gap),buffer=num(data.buffer),target=data.manualTarget!==null&&data.manualTarget!==''?num(data.manualTarget):base*(1+buffer/100);
+ const saved=total('saved')+num(data.openingSavings),remaining=Math.max(0,target-saved);
+ const start=Math.max(0,Math.min(11,num(data.startMonth))),left=months.length-start;
+ const monthsPassed=Math.max(0,new Date().getFullYear()===num(data.year)?new Date().getMonth()-start+1:0);
+ const monthsRemaining=Math.max(1,left-monthsPassed);
+ const monthly=remaining/monthsRemaining;
+ $('savingMetrics').innerHTML=[metric('Objetivo de ahorro',money(target)),metric('Ahorro acumulado',money(saved)),metric('Te falta ahorrar',money(remaining)),metric('Ahorro mensual necesario',money(monthly),`${monthsRemaining} mes(es) considerados`) ].join('');
+ $('savingProgress').style.width=(target>0?Math.min(100,saved/target*100):0)+'%';
+ $('savingText').textContent=target>0?`Has cubierto ${(Math.min(100,saved/target*100)).toFixed(1)} % del objetivo. ${remaining>0?'Reserva aproximadamente '+money(monthly)+' al mes.':'¡Objetivo cubierto!'}`:'Introduce la cuota anual estimada o un objetivo manual.';
+ $('optimistic').textContent=money(base);$('realistic').textContent=money(base*(1+buffer/100));$('conservative').textContent=money(base*1.2);
+}
+function drawChart(){
+ const c=$('chart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+ const max=Math.max(1,...data.months.flatMap(m=>[num(m.gross)+num(m.extra)+num(m.other),num(m.withheld)+num(m.extraWithheld),num(m.saved)]));
+ const pad=30,base=h-30,plotH=h-55,group=(w-2*pad)/12;
+ ctx.strokeStyle='#e1e9e3';ctx.fillStyle='#74837c';ctx.font='12px Arial';
+ for(let i=0;i<4;i++){let y=base-i*plotH/3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke()}
+ data.months.forEach((m,i)=>{const x=pad+i*group+group*.12;const vals=[num(m.gross)+num(m.extra)+num(m.other),num(m.withheld)+num(m.extraWithheld),num(m.saved)];vals.forEach((v,j)=>{const bh=v/max*plotH;ctx.fillStyle=['#7cae94','#e3b95d','#3d7865'][j];ctx.fillRect(x+j*group*.22,base-bh,group*.18,bh)});ctx.fillStyle='#66766e';ctx.textAlign='center';ctx.fillText(months[i].slice(0,3),x+group*.28,h-9)});
+ ctx.textAlign='left';ctx.fillStyle='#7cae94';ctx.fillRect(pad,8,10,10);ctx.fillStyle='#52635d';ctx.fillText('Ingresos',pad+14,17);ctx.fillStyle='#e3b95d';ctx.fillRect(pad+100,8,10,10);ctx.fillStyle='#52635d';ctx.fillText('IRPF',pad+114,17);ctx.fillStyle='#3d7865';ctx.fillRect(pad+175,8,10,10);ctx.fillStyle='#52635d';ctx.fillText('Ahorro',pad+189,17);
+}
+function renderAll(){renderDashboard();renderTax();renderSaving();renderMonth()}
+function renderPayers(){
+ const list=data.payerRecords||[];
+ $('payersCount').textContent=list.length;
+ $('payerGrossSum').textContent=money(list.reduce((s,x)=>s+num(x.gross),0));
+ $('payerTaxSum').textContent=money(list.reduce((s,x)=>s+num(x.withheld),0));
+ $('payerRows').innerHTML=list.length?list.map((x,i)=>`<div class="card" style="padding:13px;margin:9px 0;background:#fff">
+  <div class="row" style="justify-content:space-between"><b>Pagador ${i+1}</b><button type="button" class="action danger" data-remove-payer="${i}">Eliminar</button></div>
+  <div class="grid" style="margin-top:10px">
+   <div class="field"><label>Etiqueta del pagador (opcional)</label><input type="text" data-payer="${i}" data-pfield="name" value="${String(x.name||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}" placeholder="Ej. Pagador 1"></div>
+   <div class="field"><label>Ingresos brutos abonados (€)</label><input type="number" min="0" step="0.01" data-payer="${i}" data-pfield="gross" value="${num(x.gross)}"></div>
+   <div class="field"><label>IRPF retenido (€)</label><input type="number" min="0" step="0.01" data-payer="${i}" data-pfield="withheld" value="${num(x.withheld)}"></div>
+  </div><p class="foot">No es necesario identificar a la empresa: puedes dejar la etiqueta genérica.</p></div>`).join(''):'<p class="sub">No hay pagadores registrados. Pulsa «Añadir pagador» para empezar.</p>';
+ $('payerRows').querySelectorAll('[data-payer]').forEach(el=>el.addEventListener('change',()=>{
+   const i=+el.dataset.payer,k=el.dataset.pfield;
+   data.payerRecords[i][k]=el.type==='number'?num(el.value):el.value;
+   data.profile.payers=data.payerRecords.length;
+   localStorage.setItem('huchaFiscalV1',JSON.stringify(data));renderPayers();
+ }));
+ $('payerRows').querySelectorAll('[data-remove-payer]').forEach(btn=>btn.onclick=()=>{
+   data.payerRecords.splice(+btn.dataset.removePayer,1);
+   data.profile.payers=data.payerRecords.length;
+   localStorage.setItem('huchaFiscalV1',JSON.stringify(data));
+   $('payers').value=data.profile.payers;renderPayers();renderDashboard();renderTax();
+ });
+}
+function bindProfile(){
+ const payerCountInput=$('payers');
+ payerCountInput.value=(data.payerRecords||[]).length;
+ payerCountInput.readOnly=false;
+ payerCountInput.removeAttribute('readonly');
+ payerCountInput.title='Puedes escribir el número de pagadores. Se crearán o eliminarán sus fichas automáticamente.';
+ payerCountInput.addEventListener('change',()=>{
+   const requested=Math.max(0,Math.min(30,Math.floor(num(payerCountInput.value))));
+   data.payerRecords=data.payerRecords||[];
+   while(data.payerRecords.length<requested){
+     data.payerRecords.push({name:'Pagador '+(data.payerRecords.length+1),gross:0,withheld:0});
+   }
+   if(data.payerRecords.length>requested){
+     data.payerRecords=data.payerRecords.slice(0,requested);
+   }
+   data.profile.payers=requested;
+   payerCountInput.value=requested;
+   localStorage.setItem('huchaFiscalV1',JSON.stringify(data));
+   renderPayers();renderDashboard();renderTax();
+ });
+ $('addPayer').onclick=()=>{
+  data.payerRecords.push({name:'Pagador '+(data.payerRecords.length+1),gross:0,withheld:0});
+  data.profile.payers=data.payerRecords.length;
+  localStorage.setItem('huchaFiscalV1',JSON.stringify(data));
+  payerCountInput.value=data.profile.payers;renderPayers();renderDashboard();renderTax();
+ };
+ renderPayers();
+}
+function bindTop(){
+ $('year').value=data.year;$('year').onchange=()=>{data.year=num($('year').value);save()};
+ const ids=['taxDue','adjustments','taxSource','taxDate','buffer','startMonth','openingSavings','manualTarget'];
+ ids.forEach(id=>{const el=$(id);el.value=data[id]??'';el.addEventListener('change',()=>{data[id]=el.type==='number'?(el.value===''?null:num(el.value)):el.value;save()})});
+}
+
+function exportXLSX(){
+ const col=n=>{let s='';while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s;};
+ if(!window.XLSX){alert('No se ha podido cargar el módulo de Excel. Comprueba tu conexión e inténtalo de nuevo. Tus datos siguen guardados en este navegador.');return;}
+ const wb=XLSX.utils.book_new();
+ const navy='343A78', purple='6657D9', cyan='269EC8', pale='EEF2FF', white='FFFFFF';
+ const headerStyle={font:{bold:true,color:white},fill:{fgColor:{rgb:navy}},alignment:{horizontal:'center',vertical:'center',wrapText:true}};
+ const titleStyle={font:{bold:true,color:white,sz:16},fill:{fgColor:{rgb:purple}},alignment:{vertical:'center'}};
+ const eurFmt='#,##0.00 [$€-es-ES]';
+ function styleSheet(ws,widths,headerRow=1){
+   ws['!cols']=widths.map(w=>({wch:w}));
+   ws['!freeze']={xSplit:1,ySplit:headerRow,topLeftCell:`B${headerRow+1}`,activePane:'bottomRight',state:'frozen'};
+   const range=XLSX.utils.decode_range(ws['!ref']||'A1:A1');
+   for(let c=range.s.c;c<=range.e.c;c++){const cell=ws[XLSX.utils.encode_cell({r:headerRow-1,c})];if(cell)cell.s=headerStyle;}
+   for(let r=headerRow;r<=range.e.r;r++){
+     for(let c=0;c<=range.e.c;c++){
+       const cell=ws[XLSX.utils.encode_cell({r,c})];
+       if(cell){cell.s={alignment:{vertical:'center',wrapText:true},...(r%2===0?{fill:{fgColor:{rgb:'F7F8FF'}}}:{})};}
+     }
+   }
+ }
+ const expLabels=expenseKeys.map(x=>x[1]);
+ const monthHeaders=['Mes','Bruto mensual (€)','Neto mensual (€)','IRPF aplicado (%)','IRPF retenido (€)','Seguridad Social (€)','Pagas extra (€)','Otros ingresos (€)','Retenciones adicionales (€)','Ahorro fiscal (€)',...expLabels,'Importe para revisar fiscalmente (€)','Observaciones (sin datos personales)','Detalle de otros gastos (sin datos personales)','Total gastos (€)','Disponible tras gastos (€)'];
+ const monthRows=[monthHeaders];
+ data.months.forEach((m,i)=>{
+   const r=i+2, expenseEnd=10+expLabels.length;
+   monthRows.push([months[i],num(m.gross),num(m.net),num(m.rate),num(m.withheld),num(m.social),num(m.extra),num(m.other),num(m.extraWithheld),num(m.saved),...expenseKeys.map(([k])=>num(m[k])),num(m.taxCandidate),m.taxNote||'',m.otherExpenseNote||'',{f:`SUM(K${r}:${col(expenseEnd)}${r})`},{f:`C${r}-${col(expenseEnd+1)}${r}`}]);
+ });
+ const wsM=XLSX.utils.aoa_to_sheet(monthRows);
+ styleSheet(wsM,[14,16,16,14,16,18,16,16,20,16,...expLabels.map(()=>21),22,34,34,16,18],1);
+ for(let r=2;r<=13;r++){
+   [2,3,5,6,7,8,9,10,...Array.from({length:expLabels.length+1},(_,i)=>11+i),34,35].forEach(c=>{const cell=wsM[`${col(c)}${r}`];if(cell)cell.z=eurFmt;});
+   if(wsM[`D${r}`])wsM[`D${r}`].z='0.00"%"';
+ }
+ wsM['!autofilter']={ref:`A1:${col(monthHeaders.length)}13`};
+ XLSX.utils.book_append_sheet(wb,wsM,'Control mensual');
+
+ const payerRows=[['Etiqueta opcional del pagador','Ingresos brutos anuales (€)','IRPF retenido (€)']];
+ (data.payerRecords||[]).forEach(x=>payerRows.push([x.name||'',num(x.gross),num(x.withheld)]));
+ const payerTotalRow=payerRows.length+1;
+ payerRows.push(['TOTAL',{f:`SUM(B2:B${payerTotalRow-1})`},{f:`SUM(C2:C${payerTotalRow-1})`}]);
+ const wsP=XLSX.utils.aoa_to_sheet(payerRows);styleSheet(wsP,[36,26,24],1);
+ for(let r=2;r<=payerRows.length;r++)['B','C'].forEach(c=>{if(wsP[`${c}${r}`])wsP[`${c}${r}`].z=eurFmt;});
+ XLSX.utils.book_append_sheet(wb,wsP,'Pagadores');
+
+ const taxRows=[
+  ['SIMULADOR FISCAL','Importe (€)','Notas'],
+  ['Cuota anual estimada',data.taxDue===null||data.taxDue===''?'':num(data.taxDue),'Introduce una cuota de AEAT/Renta WEB o asesoría.'],
+  ['Otros ajustes',num(data.adjustments),'Ajustes adicionales que correspondan.'],
+  ['IRPF retenido en registros mensuales',{f:"SUM('Control mensual'!E2:E13)+SUM('Control mensual'!I2:I13)"},'El registro de pagadores es solo un desglose y no se suma de nuevo.'],
+  ['Diferencia orientativa',{f:'IF(B2="","",B2+B3-B4)'},'Positivo: posible importe a pagar. Negativo: posible devolución.'],
+  ['Fuente de la estimación',data.taxSource||'',''],
+  ['Fecha de actualización',data.taxDate||'',''],
+  ['Aviso','No es una liquidación oficial','El libro no reproduce el algoritmo completo del IRPF.']
+ ];
+ const wsT=XLSX.utils.aoa_to_sheet(taxRows);styleSheet(wsT,[34,25,90],1);
+ ['B2','B3','B4','B5'].forEach(a=>{if(wsT[a])wsT[a].z=eurFmt;});
+ XLSX.utils.book_append_sheet(wb,wsT,'Simulador fiscal');
+
+ const savingRows=[
+  ['PLAN DE AHORRO','Valor','Explicación'],
+  ['Margen de seguridad (%)',num(data.buffer),'Colchón voluntario; no es un impuesto adicional.'],
+  ['Ahorro previo al ejercicio (€)',num(data.openingSavings),'Ahorro reservado antes del ejercicio.'],
+  ['Ahorro mensual acumulado',{f:"SUM('Control mensual'!J2:J13)"},'Suma de las aportaciones mensuales.'],
+  ['Cuota estimada ajustada (€)',{f:"IF('Simulador fiscal'!B2=\"\",\"\",'Simulador fiscal'!B2+'Simulador fiscal'!B3)"},'Cuota estimada más ajustes.'],
+  ['Retenciones registradas (€)',{f:"'Simulador fiscal'!B4"},'Retenciones de los registros mensuales.'],
+  ['Diferencia positiva estimada (€)',{f:'IF(B5="","",MAX(0,B5-B6))'},'Si no hay cuota estimada, queda pendiente.'],
+  ['Objetivo con margen (€)',data.manualTarget!==null&&data.manualTarget!==''?num(data.manualTarget):{f:'IF(B7="","",B7*(1+B2/100))'},'Se puede fijar un objetivo manual desde la aplicación.'],
+  ['Ahorro total disponible (€)',{f:'B3+B4'},'Ahorro previo más aportaciones mensuales.'],
+  ['Pendiente para alcanzar el objetivo (€)',{f:'IF(B8="","",MAX(0,B8-B9))'},''],
+  ['Aportación mensual orientativa (€)',{f:'IF(B10="","",B10/12)'},'Reparte el importe pendiente entre 12 meses.']
+ ];
+ const wsS=XLSX.utils.aoa_to_sheet(savingRows);styleSheet(wsS,[40,24,88],1);
+ ['B3','B4','B5','B6','B7','B8','B9','B10','B11'].forEach(a=>{if(wsS[a])wsS[a].z=eurFmt;});
+ if(wsS.B2)wsS.B2.z='0"%"';
+ XLSX.utils.book_append_sheet(wb,wsS,'Plan de ahorro');
+
+ const dash=[
+  ['MI HUCHA FISCAL','RESUMEN ANUAL'],
+  ['Ejercicio',num(data.year)],
+  ['Ingresos brutos acumulados',{f:"SUM('Control mensual'!B2:B13)+SUM('Control mensual'!G2:G13)+SUM('Control mensual'!H2:H13)"}],
+  ['Ingresos netos acumulados',{f:"SUM('Control mensual'!C2:C13)"}],
+  ['IRPF retenido',{f:"'Simulador fiscal'!B4"}],
+  ['Seguridad Social',{f:"SUM('Control mensual'!F2:F13)"}],
+  ['Ahorro fiscal acumulado',{f:"'Plan de ahorro'!B4"}],
+  ['Gastos personales acumulados',{f:"SUM('Control mensual'!AH2:AH13)"}],
+  ['Disponible tras gastos',{f:'B4-B8'}],
+  ['Diferencia fiscal orientativa',{f:"'Simulador fiscal'!B5"}],
+  ['Objetivo de ahorro preventivo',{f:"'Plan de ahorro'!B8"}],
+  ['Pendiente de ahorro',{f:"'Plan de ahorro'!B10"}],
+  ['',''],
+  ['Cómo utilizar el libro','Rellena las celdas de entrada en Control mensual, Pagadores, Simulador fiscal y Plan de ahorro. Los resúmenes se actualizan automáticamente.'],
+  ['Privacidad','No se solicitan fecha de nacimiento ni comunidad autónoma. Evita introducir nombres propios o datos identificativos en campos libres.']
+ ];
+ const wsD=XLSX.utils.aoa_to_sheet(dash);styleSheet(wsD,[40,100],1);
+ wsD['!merges']=[{s:{r:0,c:0},e:{r:0,c:1}}];wsD.A1.s=titleStyle;
+ for(let r=2;r<=12;r++)if(wsD[`B${r}`])wsD[`B${r}`].z=eurFmt;
+ for(const r of [14,15]){wsD[`A${r}`].s={font:{bold:true,color:navy},fill:{fgColor:{rgb:pale}},alignment:{vertical:'top',wrapText:true}};wsD[`B${r}`].s={alignment:{vertical:'top',wrapText:true}};}
+ XLSX.utils.book_append_sheet(wb,wsD,'Inicio');
+
+ const guide=[
+  ['GUÍA RÁPIDA',''],
+  ['1. Control mensual','Introduce cada mes el salario bruto y neto, retenciones, cotización, pagas extra, otros ingresos y gastos. Los totales se calculan automáticamente.'],
+  ['2. Pagadores','Registra cada pagador con ingresos brutos y retenciones. Puedes utilizar etiquetas genéricas. Este desglose no se suma otra vez a los registros mensuales.'],
+  ['3. Simulador fiscal','Introduce la cuota anual estimada obtenida de AEAT/Renta WEB o asesoría. El libro compara esa cuota con las retenciones mensuales.'],
+  ['4. Plan de ahorro','Ajusta el margen de seguridad y revisa el objetivo de ahorro y el importe pendiente.'],
+  ['Privacidad','No se solicita fecha de nacimiento ni comunidad autónoma. No incluyas DNI, dirección, nombre completo ni otros identificadores.'],
+  ['Importante','Herramienta de organización y previsión, no una calculadora oficial del IRPF. Los gastos personales no se consideran deducibles automáticamente.']
+ ];
+ const wsG=XLSX.utils.aoa_to_sheet(guide);styleSheet(wsG,[28,110],1);wsG['!merges']=[{s:{r:0,c:0},e:{r:0,c:1}}];wsG.A1.s=titleStyle;
+ for(let r=2;r<=guide.length;r++){wsG[`A${r}`].s={font:{bold:true,color:navy},fill:{fgColor:{rgb:pale}},alignment:{vertical:'top',wrapText:true}};wsG[`B${r}`].s={alignment:{vertical:'top',wrapText:true}};}
+ wb.Props={Title:'Mi hucha fiscal',Subject:'Planificación de ingresos, retenciones y ahorro',Author:'Mi hucha fiscal'};
+ XLSX.writeFile(wb,`mi_hucha_fiscal_${data.year}.xlsx`,{compression:true});
+}
+function download(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('exportXlsx').onclick=exportXLSX;$('print').onclick=()=>window.print();
+$('backup').onclick=()=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),`copia_hucha_fiscal_${data.year}.json`);
+$('reset').onclick=()=>{if(confirm('¿Seguro que quieres borrar todos los datos guardados en este navegador?')){data=defaults();localStorage.removeItem('huchaFiscalV1');location.reload()}};
+renderTabs();bindProfile();bindTop();renderAll();renderPayers();
+</script>
+</body></html>
